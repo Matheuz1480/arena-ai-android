@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -21,25 +24,37 @@ jobs:
       - name: Instalar SDK
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Gerar keystore de debug para CI (se não houver segredos)
+      - name: Configurar assinatura de release
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          if [ ! -f arena-release.jks ]; then
-            keytool -genkeypair -v -keystore arena-release.jks -keyalg RSA \
-              -keysize 2048 -validity 10000 -alias arena \
-              -storepass ci-password -keypass ci-password \
-              -dname "CN=Arena AI CI, O=Personal, C=BR"
-            cat > keystore.properties <<EOF
-          storeFile=arena-release.jks
-          storePassword=ci-password
-          keyAlias=arena
-          keyPassword=ci-password
-          EOF
+          set -euo pipefail
+          if [ -z "${KEYSTORE_BASE64:-}" ]; then
+            echo "::error::Secret ANDROID_KEYSTORE_BASE64 não configurado."
+            exit 1
           fi
+          echo "$KEYSTORE_BASE64" | base64 -d > arena-release.jks
+          cat > keystore.properties <<EOF
+          storeFile=arena-release.jks
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
+          EOF
+          chmod 600 arena-release.jks keystore.properties
 
       - name: Build APK
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease
+
+      - name: Verificar assinatura
+        run: |
+          set -euo pipefail
+          APK=$(ls app/build/outputs/apk/release/*.apk | head -n 1)
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
 
       - uses: actions/upload-artifact@v4
         with:

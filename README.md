@@ -19,17 +19,19 @@ Aplicativo Android nativo que abre o **[arena.ai](https://arena.ai/)** como um a
 
 ## 📥 Download
 
-Baixe o APK pronto na aba **Releases** do repositório:
-https://github.com/Matheuz1480/arena-ai-android/releases
+Baixe o APK mais recente na aba **Releases** do repositório:
+https://github.com/Matheuz1480/arena-ai-android/releases/latest
 
 ## 📲 Como instalar no seu celular
 
-1. Baixe o arquivo **`ArenaAI-v1.1.apk`** para o celular (pelo Google Drive, e-mail ou cabo USB).
+1. Baixe o arquivo **`ArenaAI-v1.2.0.apk`** na página da Release para o celular.
 2. Toque no arquivo baixado.
 3. Se aparecer "Instalar apps desconhecidos", permita a instalação nas configurações e continue.
 4. Pronto! O ícone **Arena AI** aparece na tela inicial.
 
-> **Requisitos:** Android 7.0 (Nougat) ou superior. Se já tiver a v1.0 instalada, a atualização instala por cima (mesmo keystore).
+> **Requisitos:** Android 7.0 (Nougat) ou superior.
+>
+> **Atualizando da v1.0/v1.1:** a v1.2.0 usa uma **nova chave de assinatura**. Desinstale a versão antiga antes de instalar a nova (o Android não aceita atualização entre chaves diferentes). Você precisará entrar novamente no arena.ai.
 
 ## 👤 Como funciona o modo anônimo
 
@@ -85,9 +87,9 @@ ArenaApp/
 │   │   └── GuestSessionManager.kt   # Política: 5 sessões de 10 min
 │   └── res/...                      # Layouts, ícones, cores, textos
 ├── app/src/test/                    # 21 testes funcionais
-├── releases/ArenaAI-v1.1.apk        # APK pronto ✅
-├── arena-release.jks                # Keystore (guarde com segurança!)
-└── publicar-no-github.sh            # Publica repo + Release no GitHub
+├── .github/workflows/build-apk.yml  # CI: build + assinatura via secrets
+├── LICENSE                          # Licença MIT
+└── publicar-no-github.sh            # Script auxiliar de publicação
 ```
 
 ## 📝 Observações
@@ -96,9 +98,14 @@ ArenaApp/
   (inclusive "Entrar com Google") funcione dentro do app.
 - **Contador anônimo:** apenas o número de sessões usadas é salvo no app
   (para o limite funcionar) — nenhum dado de navegação é mantido.
-- **Keystore:** o APK é assinado com `arena-release.jks` (senha: `arena123`).
-  Mantenha-o em local seguro — sem ele, futuros APKs não poderão atualizar
-  esta instalação.
+- **Assinatura:** o APK de release é assinado no GitHub Actions com um keystore
+  guardado nos secrets do repositório (`ANDROID_KEYSTORE_BASE64` etc.). O arquivo
+  do keystore e a senha nunca são commitados; mantenha um backup seguro fora do
+  repositório.
+
+## 📄 Licença
+
+Distribuído sob a licença **MIT**. Veja [LICENSE](LICENSE).
 
 ---
 
